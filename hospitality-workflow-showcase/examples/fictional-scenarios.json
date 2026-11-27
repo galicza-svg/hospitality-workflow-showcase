@@ -1,0 +1,61 @@
+{
+  "notice": "All people, messages, events, dates and preferences below are invented solely for demonstration.",
+  "enquiries": [
+    {
+      "label": "Complete enquiry",
+      "id": "demo-enquiry-001",
+      "subject": "Private dining enquiry — fictional team celebration",
+      "from": "fictional.sender@example.test",
+      "body": "Hello, could I enquire about a private dinner for 24 guests on 2027-03-18? Thank you."
+    },
+    {
+      "label": "Missing information",
+      "id": "demo-enquiry-002",
+      "subject": "Private dinner availability",
+      "from": "fictional.sender2@example.test",
+      "body": "Hello, we would like a private dinner for our group. Please send options."
+    },
+    {
+      "label": "Unrelated administrative email",
+      "id": "demo-enquiry-003",
+      "subject": "Supplier invoice — sample only",
+      "from": "accounts@example.test",
+      "body": "Please see our synthetic invoice."
+    }
+  ],
+  "menu": [
+    {
+      "label": "Complete selection",
+      "id": "demo-menu-001",
+      "fields": {
+        "guestName": "Taylor Rivers",
+        "starter": "Roasted tomato soup",
+        "main": "Wild mushroom risotto",
+        "dessert": "Lemon sorbet",
+        "dietary": "Vegetarian preference — confirm with the guest"
+      }
+    },
+    {
+      "label": "Missing main course",
+      "id": "demo-menu-002",
+      "fields": {
+        "guestName": "Alex Rowan",
+        "starter": "Roasted tomato soup",
+        "main": "",
+        "dessert": "Chocolate mousse",
+        "dietary": "Not stated"
+      }
+    },
+    {
+      "label": "Spreadsheet formula protection",
+      "id": "demo-menu-003",
+      "fields": {
+        "guestName": "=HYPERLINK(\"https://example.test\",\"Test\")",
+        "starter": "Garden salad",
+        "main": "Pasta primavera",
+        "dessert": "Fruit plate",
+        "dietary": "Not stated"
+      }
+    }
+  ]
+}

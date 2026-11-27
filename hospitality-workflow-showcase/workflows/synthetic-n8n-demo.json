@@ -1,0 +1,74 @@
+{
+  "name": "Synthetic Hospitality Event Automation — Educational Demo",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "9922b3a3-5225-44c7-816a-3b37e6b65d2e",
+      "name": "Manual Trigger — synthetic only",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -550,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Synthetic data ONLY: disconnected from email, clients and spreadsheets.\nconst demoMessages = [\n  {\n    \"id\": \"demo-enquiry-001\",\n    \"kind\": \"enquiry\",\n    \"subject\": \"Private dining enquiry — fictional team celebration\",\n    \"body\": \"Hello, could I enquire about a private dinner for 24 guests on 2027-03-18? Thank you.\"\n  },\n  {\n    \"id\": \"demo-enquiry-002\",\n    \"kind\": \"enquiry\",\n    \"subject\": \"Private dinner availability\",\n    \"body\": \"Hello, we would like a private dinner for our group. Please send options.\"\n  },\n  {\n    \"id\": \"demo-enquiry-003\",\n    \"kind\": \"enquiry\",\n    \"subject\": \"Supplier invoice — sample only\",\n    \"body\": \"Please see our synthetic invoice.\"\n  },\n  {\n    \"id\": \"demo-menu-001\",\n    \"kind\": \"menu\",\n    \"fields\": {\n      \"guestName\": \"Taylor Rivers\",\n      \"starter\": \"Roasted tomato soup\",\n      \"main\": \"Wild mushroom risotto\",\n      \"dessert\": \"Lemon sorbet\",\n      \"dietary\": \"Vegetarian preference — confirm with the guest\"\n    }\n  },\n  {\n    \"id\": \"demo-menu-002\",\n    \"kind\": \"menu\",\n    \"fields\": {\n      \"guestName\": \"Alex Rowan\",\n      \"starter\": \"Roasted tomato soup\",\n      \"main\": \"\",\n      \"dessert\": \"Chocolate mousse\",\n      \"dietary\": \"Not stated\"\n    }\n  },\n  {\n    \"id\": \"demo-menu-003\",\n    \"kind\": \"menu\",\n    \"fields\": {\n      \"guestName\": \"=HYPERLINK(\\\"https://example.test\\\",\\\"Test\\\")\",\n      \"starter\": \"Garden salad\",\n      \"main\": \"Pasta primavera\",\n      \"dessert\": \"Fruit plate\",\n      \"dietary\": \"Not stated\"\n    }\n  },\n  {\n    \"id\": \"demo-enquiry-001\",\n    \"kind\": \"enquiry\",\n    \"subject\": \"Private dining enquiry — fictional team celebration\",\n    \"body\": \"Hello, could I enquire about a private dinner for 24 guests on 2027-03-18? Thank you.\"\n  }\n];\nreturn demoMessages.map(json => ({ json }));"
+      },
+      "id": "42f2e652-a3f8-4c54-8055-8131329f7bfa",
+      "name": "Generate fictional messages",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -300,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Classroom-only reconstruction of routing, validation and duplicate checks.\n// No network calls, credentials or messages sent.\nconst seen = new Set();\nconst clean = v => String(v ?? '').trim();\nconst safeCell = v => /^[=+\\-@\\t\\r\\n]/.test(clean(v)) ? \"'\" + clean(v) : clean(v);\nconst results = [];\nfor (const item of $input.all()) {\n  const m = item.json;\n  let result = { demo_message_id: m.id, simulated_only: true };\n  if (!m.id) result.status = 'needs-human-review';\n  else if (seen.has(m.id)) result.status = 'duplicate-skipped';\n  else if (m.kind === 'enquiry') {\n    const subject = clean(m.subject).toLowerCase();\n    const isEvent = /\\b(private dinner|private dining|group dinner|group lunch|exclusive hire|event enquiry)\\b/.test(subject);\n    const date = clean(m.body).match(/\\b20\\d{2}-\\d{2}-\\d{2}\\b/)?.[0] ?? '';\n    const num = Number(clean(m.body).match(/\\b(\\d+)\\s+guests?\\b/i)?.[1] ?? 0);\n    const missing = [!date && 'event date', num <= 0 && 'guest count'].filter(Boolean);\n    result = { ...result, status: !isEvent ? 'routed-elsewhere' : missing.length ? 'needs-details' : 'draft-for-staff-review', missing, event_date: date, guest_count: num };\n  } else if (m.kind === 'menu') {\n    const fields = m.fields || {};\n    const missing = ['guestName','starter','main','dessert'].filter(k => !clean(fields[k]));\n    result = { ...result, status: missing.length ? 'needs-details' : 'synthetic-row-ready', missing, ...(!missing.length ? { row: Object.fromEntries(Object.entries(fields).map(([k,v]) => [k,safeCell(v)])) } : {}) };\n  } else result.status = 'routed-elsewhere';\n  // Record only completed demo results; real workflows require persistent identifiers.\n  if (['draft-for-staff-review','synthetic-row-ready'].includes(result.status)) seen.add(m.id);\n  results.push({json: result});\n}\nreturn results;"
+      },
+      "id": "c91bf381-8f33-455d-9713-2de27bb2a443",
+      "name": "Simulate routing and validation",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -40,
+        180
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger — synthetic only": {
+      "main": [
+        [
+          {
+            "node": "Generate fictional messages",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate fictional messages": {
+      "main": [
+        [
+          {
+            "node": "Simulate routing and validation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}
